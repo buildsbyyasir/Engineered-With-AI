@@ -2,7 +2,7 @@
 
 Engineered With AI is a multi-tenant sales workspace for small teams. It brings lead capture, company records, a visual deal pipeline, follow-up tasks, activity history, explainable lead-fit scoring, and optional AI-assisted email drafting into one product.
 
-> **Project status:** Functional portfolio MVP. It is not presented as a fully hardened, commercially operated enterprise SaaS. See `docs/ROADMAP.md` for the remaining production work.
+> **Project status:** Functional MVP. It is not presented as a fully hardened, commercially operated enterprise SaaS. See `docs/ROADMAP.md` for the remaining production work.
 
 ## Product modules
 
@@ -96,7 +96,7 @@ npm run db:seed      # insert local demo data
 
 The authenticated user token carries a user subject and organization claim. CRM reads and writes are scoped by the organization claim extracted from the verified token; browser-provided organization IDs are not accepted. Company, lead, and assignee references are checked against the same organization before linking. Tests cover tenant-scoped lead listing and rejection of a cross-tenant company reference.
 
-This is a portfolio MVP security baseline, not a substitute for an independent security review. See `docs/SECURITY.md` before production use.
+This is a MVP security baseline, not a substitute for an independent security review. See `docs/SECURITY.md` before production use.
 
 ## Publish to GitHub
 
@@ -127,6 +127,6 @@ MIT. See `LICENSE`.
 
 Lead scoring is calculated by the private FastAPI sidecar in `python-service/`. NestJS remains responsible for authentication and tenant isolation.
 
-## Reference and independence
+## Project independence
 
-Reference product: https://engineeredwithai.net/. This repository is an independent portfolio implementation of similar problem areas and workflows. It is not affiliated with, endorsed by, or a copy of the reference company. No proprietary source code, logo, or private assets are included.
+This codebase is developed independently and is not affiliated with or endorsed by any third-party company. It uses its own implementation and does not include third-party proprietary source code, logos, or private assets.
