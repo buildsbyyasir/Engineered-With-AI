@@ -1,0 +1,31 @@
+{
+  "name": "engineered-with-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An independent AI sales-operations MVP for lead intake, qualification, sales follow-up drafting, pipeline visibility, and human-approved automation. Channel adapters are integration points, not live phone/SMS connections by default.",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace backend run start:dev",
+    "dev:web": "npm --workspace frontend run dev",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "test": "npm run test --workspace backend",
+    "lint": "npm run lint --workspace frontend && npm run lint --workspace backend",
+    "db:generate": "npm run prisma:generate --workspace backend",
+    "db:migrate": "npm run prisma:migrate --workspace backend",
+    "db:seed": "npm run prisma:seed --workspace backend",
+    "python:install": "python -m pip install -r python-service/requirements.txt",
+    "python:dev": "python -m uvicorn app.main:app --app-dir python-service --reload --port 8101",
+    "python:test": "python -m pytest python-service/tests -q"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "npm": ">=10.0.0"
+  }
+}

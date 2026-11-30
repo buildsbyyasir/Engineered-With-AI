@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+**/dist/
+**/.next/
+**/coverage/
+**/generated/prisma/
+.env
+.env.*
+!**/.env.example
+frontend/.env.local
+.DS_Store
+*.log

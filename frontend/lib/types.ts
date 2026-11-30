@@ -1,0 +1,11 @@
+export type User = { id:string; name:string; email:string; role:string; organizationId:string; organizationName?:string };
+export type LeadStatus = "NEW"|"CONTACTED"|"QUALIFIED"|"UNQUALIFIED"|"CONVERTED";
+export type LeadSource = "WEBSITE"|"REFERRAL"|"LINKEDIN"|"OUTBOUND"|"IMPORT"|"OTHER";
+export type DealStage = "DISCOVERY"|"QUALIFICATION"|"PROPOSAL"|"NEGOTIATION"|"WON"|"LOST";
+export type TaskStatus = "TODO"|"IN_PROGRESS"|"DONE";
+export type TaskPriority = "LOW"|"MEDIUM"|"HIGH"|"URGENT";
+export type Company = {id:string;name:string;domain?:string|null;industry?:string|null;employeeCount?:number|null;_count?:{leads:number;deals:number}};
+export type Lead = {id:string;name:string;title?:string|null;email?:string|null;phone?:string|null;source:LeadSource;status:LeadStatus;score:number;notes?:string|null;company?:{id:string;name:string}|null;createdAt:string};
+export type Deal = {id:string;title:string;value:string|number;currency:string;stage:DealStage;expectedCloseAt?:string|null;company?:{name:string}|null;lead?:{name:string}|null;createdAt:string};
+export type Task = {id:string;title:string;description?:string|null;status:TaskStatus;priority:TaskPriority;dueAt?:string|null;lead?:{id:string;name:string}|null;assignee?:{id:string;name:string}|null};
+export type Dashboard = {metrics:{leadCount:number;newLeadCount:number;dealCount:number;openDealValue:number;taskCount:number;overdueTaskCount:number};recentLeads:Lead[];pipeline:{stage:DealStage;total:number;count:number}[];recentActivities:{id:string;type:string;title:string;details?:string|null;createdAt:string;user?:{name:string}|null;lead?:{name:string}|null}[]};

@@ -1,0 +1,39 @@
+name: Engineered With AI CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: engineeredwithai
+          MYSQL_USER: engineeredwithai
+          MYSQL_PASSWORD: local_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - run: npm install
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: mysql://engineeredwithai:local_password@127.0.0.1:3306/engineeredwithai
+        run: npm run db:generate
+      - name: Build applications
+        env:
+          DATABASE_URL: mysql://engineeredwithai:local_password@127.0.0.1:3306/engineeredwithai
+          JWT_SECRET: ci-only-secret-change-me-before-deployment
+        run: npm run build
+      - name: Run backend tests
+        run: npm test

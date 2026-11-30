@@ -1,0 +1,29 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { ArrowUpRight, CalendarClock, CircleDollarSign, Contact, ListChecks, Plus, Sparkles, Target } from "lucide-react";
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { Button, Loading, EmptyState, ErrorMessage } from "@/components/ui";
+import { api } from "@/lib/api";
+import type { Dashboard, DealStage } from "@/lib/types";
+const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n);
+const stageLabels:Record<DealStage,string>={DISCOVERY:"Discovery",QUALIFICATION:"Qualified",PROPOSAL:"Proposal",NEGOTIATION:"Negotiation",WON:"Won",LOST:"Lost"};
+export default function DashboardPage(){
+ const [data,setData]=useState<Dashboard|null>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(true);
+ useEffect(()=>{api<Dashboard>("/dashboard/summary").then(setData).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+ return <AppShell title="Overview" subtitle="A clear view of the relationships and opportunities moving your business forward." action={<Link className="button button-primary" href="/leads"><Plus size={16}/>Add a lead</Link>}>
+ {error&&<ErrorMessage>{error}</ErrorMessage>}{loading?<Loading/>:data&&<><section className="metric-grid">
+  <Metric label="Total leads" value={data.metrics.leadCount.toLocaleString()} note={`${data.metrics.newLeadCount} new this period`} icon={<Contact size={18}/>} tone="mint"/>
+  <Metric label="Open opportunities" value={data.metrics.dealCount.toLocaleString()} note="Across active pipeline stages" icon={<Target size={18}/>} tone="blue"/>
+  <Metric label="Pipeline value" value={money(data.metrics.openDealValue)} note="Excludes won and lost deals" icon={<CircleDollarSign size={18}/>} tone="gold"/>
+  <Metric label="Open tasks" value={data.metrics.taskCount.toLocaleString()} note={`${data.metrics.overdueTaskCount} overdue`} icon={<ListChecks size={18}/>} tone="rose"/>
+ </section><section className="dashboard-grid"><div className="panel pipeline-panel"><div className="panel-heading"><div><span className="eyebrow">SALES PIPELINE</span><h2>Where deals stand</h2></div><Link href="/deals" className="text-link">View pipeline <ArrowUpRight size={15}/></Link></div>{data.pipeline.length===0?<EmptyState title="No deals yet" description="Create your first opportunity to see the pipeline take shape."/>:<div className="pipeline-list">{(["DISCOVERY","QUALIFICATION","PROPOSAL","NEGOTIATION"] as DealStage[]).map((stage,i)=>{const item=data.pipeline.find(x=>x.stage===stage);const total=data.metrics.openDealValue||1;const amount=item?.total??0;return <div className="pipeline-row" key={stage}><div className="pipeline-label"><span className={`pipeline-dot dot-${i}`}/><span>{stageLabels[stage]}</span><small>{item?.count??0}</small></div><div className="pipeline-track"><div className={`pipeline-fill fill-${i}`} style={{width:`${Math.max(amount>0?4:0,Math.min(100,amount/total*100))}%`}}/></div><b>{money(amount)}</b></div>;})}</div>}<div className="pipeline-foot"><span>Active pipeline value</span><strong>{money(data.metrics.openDealValue)}</strong></div></div>
+ <div className="panel activity-panel"><div className="panel-heading"><div><span className="eyebrow">RECENT ACTIVITY</span><h2>Latest updates</h2></div><ActivityIcon/></div>{data.recentActivities.length===0?<EmptyState title="Your activity will show here" description="New leads, tasks, and deal updates will appear in this feed."/>:<div className="activity-list">{data.recentActivities.map(item=><div className="activity-item" key={item.id}><div className="activity-icon"><Sparkles size={15}/></div><div><b>{item.title}</b><p>{item.details||item.lead?.name||"Workspace update"}</p><small>{item.user?.name??"Team member"} · {new Date(item.createdAt).toLocaleDateString()}</small></div></div>)}</div>}</div></section>
+ <section className="panel recent-panel"><div className="panel-heading"><div><span className="eyebrow">RELATIONSHIPS</span><h2>Recently added leads</h2></div><Link href="/leads" className="text-link">All leads <ArrowUpRight size={15}/></Link></div>{data.recentLeads.length===0?<EmptyState title="No leads added yet" description="Add your first lead to start building your sales pipeline."/>:<div className="table-wrap"><table><thead><tr><th>CONTACT</th><th>COMPANY</th><th>SOURCE</th><th>STATUS</th><th>SCORE</th></tr></thead><tbody>{data.recentLeads.map(lead=><tr key={lead.id}><td><div className="person-cell"><span className="person-avatar">{lead.name.slice(0,1)}</span><div><b>{lead.name}</b><small>{lead.email||lead.title||"No email added"}</small></div></div></td><td>{lead.company?.name||"—"}</td><td>{lead.source.toLowerCase()}</td><td><StatusPill status={lead.status}/></td><td><span className="score-value">{lead.score}</span></td></tr>)}</tbody></table></div>}</section>
+ <section className="next-step-banner"><div className="next-step-icon"><CalendarClock size={20}/></div><div><b>Keep the next step visible.</b><p>Turn a promising conversation into a concrete follow-up task.</p></div><Link href="/tasks" className="button button-secondary">Review tasks <ArrowUpRight size={15}/></Link></section></>}
+ </AppShell>;
+}
+function Metric({label,value,note,icon,tone}:{label:string;value:string;note:string;icon:ReactNode;tone:string}){return <div className="metric-card"><div className="metric-top"><span>{label}</span><span className={`metric-icon ${tone}`}>{icon}</span></div><strong>{value}</strong><small>{note}</small></div>}
+function StatusPill({status}:{status:string}){return <span className={`status-pill status-${status.toLowerCase()}`}>{status.replaceAll("_"," ").toLowerCase()}</span>}
+function ActivityIcon(){return <span className="subtle-icon"><Sparkles size={17}/></span>}
